@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تطبيق مشاويرنا</title>
+    <style>
+        :root { --main: #1c1c1e; --gold: #d4af37; --bg: #f2f2f7; --white: #ffffff; }
+        body { font-family: -apple-system, sans-serif; background-color: var(--bg); margin: 0; padding: 20px; color: var(--main); }
+        .container { max-width: 500px; margin: auto; }
+        .header { text-align: center; padding: 10px 0 20px; }
+        .header h1 { font-size: 24px; margin: 0; color: var(--main); }
+        
+        .car-selector { display: flex; gap: 15px; margin-bottom: 20px; }
+        .car-option { flex: 1; background: var(--white); border-radius: 15px; padding: 10px; text-align: center; border: 2px solid transparent; transition: 0.3s; cursor: pointer; }
+        .car-option img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
+        .car-option.active { border-color: var(--gold); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .car-option span { font-weight: bold; font-size: 14px; }
+
+        .form-card { background: var(--white); border-radius: 20px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #555; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #e5e5ea; border-radius: 12px; margin-bottom: 15px; font-size: 16px; box-sizing: border-box; -webkit-appearance: none; }
+        
+        .terms { font-size: 13px; color: #666; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 10px; }
+        .terms input { width: auto; margin-top: 3px; }
+
+        .price-box { background: #fffcf0; border: 1px solid #f9eeb1; border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 15px; }
+        .price-box b { font-size: 22px; color: #b7950b; }
+
+        button { width: 100%; padding: 16px; border: none; border-radius: 15px; font-size: 18px; font-weight: 700; cursor: pointer; background-color: var(--main); color: white; }
+        button:disabled { background-color: #ccc; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header"><h1>🚗 طلب مشوار جديد</h1></div>
+
+    <div class="car-selector">
+        <div class="car-option active" onclick="selectCar('يارس Y Plus رمادي', 0.12, this)">
+            <img src="https://images.turo.com/media-service/images/Wl6pQ7V9S6O7P_E8Q6z7Vw/600x400.jpg" alt="يارس">
+            <span>يارس (اقتصادية)</span>
+        </div>
+        <div class="car-option" onclick="selectCar('كامري LE أبيض', 0.15, this)">
+            <img src="https://images.turo.com/media-service/images/3f6vR7W-S_G4X_F9R7y8Ww/600x400.jpg" alt="كامري">
+            <span>كامري (مريحة)</span>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <label>المسافة التقريبية (كم)</label>
+        <input type="number" id="km" placeholder="مثلاً: 20" oninput="calculate()">
+
+        <label>غرض المشوار</label>
+        <select id="purpose">
+            <option value="كوفي">كوفي</option>
+            <option value="مطعم">مطعم</option>
+            <option value="سوبر ماركت">سوبر ماركت</option>
+            <option value="مشوار خاص">مشوار خاص</option>
+        </select>
+        
+        <label>اسم المكان (اختياري)</label>
+        <input type="text" id="placeName" placeholder="مثلاً: بارنز كوفي">
+
+        <div class="price-box">
+            <span>تكلفة التوصيل التقريبية</span><br>
+            <b id="totalPrice">0.00</b> <span>ريال</span>
+        </div>
+
+        <div class="terms">
+            <input type="checkbox" id="agree" onchange="toggleButton()">
+            <span>أوافق على الشروط وأتعهد بتحويل مبلغ التوصيل المتفق عليه عند الطلب.</span>
+        </div>
+
+        <button id="sendBtn" disabled onclick="sendOrder()">إرسال الطلب عبر الواتساب</button>
+    </div>
+</div>
+
+<script>
+    let selectedCar = "يارس Y Plus رمادي";
+    let consumption = 0.12; // لتر لكل كيلو لليارس
+    const fuelPrice = 2.18; // سعر بنزين 91
+
+    function selectCar(car, cons, element) {
+        selectedCar = car;
+        consumption = cons;
+        document.querySelectorAll('.car-option').forEach(opt => opt.classList.remove('active'));
+        element.classList.add('active');
+        calculate();
+    }
+
+    function calculate() {
+        let km = document.getElementById('km').value;
+        if(km > 0) {
+            // المعادلة: (المسافة * الصرفية * سعر البنزين) + 5 ريال قيمة تشغيلية بسيطة
+            let price = (km * consumption * fuelPrice) + 5;
+            document.getElementById('totalPrice').innerText = price.toFixed(2);
+        } else {
+            document.getElementById('totalPrice').innerText = "0.00";
+        }
+    }
+
+    function toggleButton() {
+        document.getElementById('sendBtn').disabled = !document.getElementById('agree').checked;
+    }
+
+    function sendOrder() {
+        let km = document.getElementById('km').value;
+        let purpose = document.getElementById('purpose').value;
+        let place = document.getElementById('placeName').value;
+        let price = document.getElementById('totalPrice').innerText;
+        let phone = "9665XXXXXXXX"; // ضع رقمك هنا
+
+        let msg = `طلب مشوار جديد 🚗%0D%0A%0D%0A` +
+                  `السيارة: تويوتا%0D%0A` +
+                  `المسافة: ${km} كم%0D%0A` +
+                  `الغرض: ${purpose} ${place}%0D%0A` +
+                  `التكلفة: ${price} ريال%0D%0A%0D%0A` +
+                  `*تمت الموافقة على التعهد بالتحويل*`;
+
+        window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
